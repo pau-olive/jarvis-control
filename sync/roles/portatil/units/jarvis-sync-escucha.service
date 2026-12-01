@@ -1,0 +1,13 @@
+[Unit]
+Description=Jarvis: espera cambios en el servidor y los aplica al momento
+After=network-online.target jarvis-portatil-relay.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/root/jarvis-portatil/bin/jarvis-sync-escucha.sh
+Restart=always
+RestartSec=15
+
+[Install]
+WantedBy=multi-user.target

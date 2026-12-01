@@ -1,0 +1,32 @@
+# Configuracion y secretos locales
+config.env
+secrets.env
+*.env
+!*.env.example
+asus.env
+rag/fuentes.json
+# Estado, logs y datos en tiempo de ejecucion
+state/
+logs/
+var/
+rag/var/
+sync/estado/
+*.log
+*.sqlite
+*.db
+# Entornos y caches
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+node_modules/
+# Modelos, binarios y audio
+*.onnx
+*.gguf
+*.wav
+*.apk
+movil-hub/apk/
+platform-tools/
+# Copias de seguridad
+*.bak*

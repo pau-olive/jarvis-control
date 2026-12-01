@@ -1,0 +1,13 @@
+[Unit]
+Description=Jarvis (ASUS): tunel inverso hacia el servidor de casa (sshd 2222 -> 127.0.0.1:2243)
+After=network-online.target ssh.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/root/jarvis-portatil/bin/asus-relay-tunnel.sh
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

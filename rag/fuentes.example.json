@@ -1,0 +1,12 @@
+{
+  "db": "~/jarvis-control/rag/var/rag.sqlite",
+  "embed_url": "http://127.0.0.1:18850/v1/embeddings",
+  "rerank_url": "http://127.0.0.1:18851/v1/rerank",
+  "api_port": 18852,
+  "rerank_por_defecto": false,
+  "excluir_global": [".*", "*.bak*", "*secret*", "*credencial*"],
+  "fuentes": [
+    {"nombre": "jarvis-manual", "rutas": ["~/jarvis-control/README.md", "~/jarvis-control/docs", "~/jarvis-control/voice/README.md", "~/jarvis-control/rag/README.md"]},
+    {"nombre": "notas", "rutas": ["~/notas"], "excluir": ["privado/*"]}
+  ]
+}

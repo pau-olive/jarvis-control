@@ -1,0 +1,16 @@
+AHORRO DE TOKENS — piezas propuestas, NINGUNA enchufada a produccion (28/09/2026)
+
+  puerta-ahorro.py     la puerta: decide sin gastar nube si un mensaje merece el
+                       modelo grande. --banco CORPUS.jsonl para medirla.
+  mide-corpus.py       extrae los turnos reales de ~/.openclaw/agents/main/sessions
+                       a corpus.jsonl (texto, tokens, vueltas, herramientas).
+  mide-por-llamada.py  el detalle por llamada: fresco vs cacheRead, y el peso del
+                       suelo fijo.
+
+  Para reproducir:  ./mide-corpus.py && ./puerta-ahorro.py --banco <ruta>/corpus.jsonl
+
+  OJO con la cifra de partida: contar las apariciones de "totalTokens" en los
+  ficheros *.trajectory.jsonl da 653 "turnos" y 21,1 M para el 27/09. Es un
+  artefacto: messagesSnapshot es ACUMULATIVO y repite cada llamada anterior en
+  cada evento. Lo real ese dia son 38 llamadas y 1,26 M. Medir siempre sobre los
+  .jsonl de sesion, deduplicando por (id, timestamp, role).

@@ -1,0 +1,30 @@
+[
+["despierta el ordenador","directo"],
+["ponme la canción de los Beatles","directo"],
+["haz una foto de lo que hay en la pantalla","directo"],
+["apágame el PC en diez minutos","directo"],
+["enciende la luz de la habitación","directo"],
+["¿cuánta memoria está gastando el ordenador?","directo"],
+["súbeme el volumen un poco más","directo"],
+
+["hola qué tal","trivial"],
+["¿cuál es la capital de Noruega?","trivial"],
+["divide 847 entre 7","trivial"],
+["¿qué quiere decir 'overclock'?","trivial"],
+["nada, olvídalo","trivial"],
+["cuéntame una curiosidad","trivial"],
+["¿cómo se escribe 'haber' o 'a ver'?","trivial"],
+
+["mírame si Correos me ha mandado algo","normal"],
+["dime si tengo clase mañana según el correo del instituto","normal"],
+["búscame cuánto cuesta el máster de ciberseguridad","normal"],
+["avisa a mi madre por WhatsApp de que ceno fuera","normal"],
+["¿cuántas películas nuevas hay en Jellyfin?","normal"],
+["redáctame un mensaje de agradecimiento para el reclutador","normal"],
+
+["haz que el bot de LinkedIn no repita los perfiles ya vistos","compleja"],
+["revisa por qué la Switch pierde audio con Moonlight y déjalo bien","compleja"],
+["prepárame un script que suba las fotos nuevas al servidor de copias","compleja"],
+["estudia los correos del último mes y dime en qué ofertas encajo mejor","compleja"],
+["el cron de la tanda no se dispara, investígalo y arréglalo","compleja"]
+]

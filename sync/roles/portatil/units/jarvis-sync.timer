@@ -1,0 +1,12 @@
+[Unit]
+Description=Jarvis: repaso de sincronizacion (red de seguridad; lo inmediato lo hace jarvis-sync-escucha)
+
+[Timer]
+OnBootSec=90
+OnUnitActiveSec=5min
+RandomizedDelaySec=30
+Persistent=true
+Unit=jarvis-sync.service
+
+[Install]
+WantedBy=timers.target

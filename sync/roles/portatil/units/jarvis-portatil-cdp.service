@@ -1,0 +1,13 @@
+[Unit]
+Description=Jarvis: camino CDP del navegador del portatil (Chrome de Jarvis 19222 via ssh.exe -R)
+After=ssh.service wsl-interop.service
+Wants=ssh.service
+
+[Service]
+Type=simple
+ExecStart=/root/jarvis-portatil/bin/portatil-cdp-vigia.sh
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

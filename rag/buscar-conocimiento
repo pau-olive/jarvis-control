@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# buscar-conocimiento "pregunta" [-k N] [--fuente claude-memoria|jarvis-manual|trabajo-docs|proyectos-docs] [--json]
+# RAG de Jarvis: busca en memorias de Claude de Pau, manual de Jarvis y docs de trabajo y de proyectos propios.
+# API: http://127.0.0.1:18852/buscar ; si no responde, tira directo del índice.
+set -u
+Q=""; K=5; F=""; FMT=texto
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -k) K="$2"; shift 2 ;;
+    --fuente) F="$2"; shift 2 ;;
+    --json) FMT=json; shift ;;
+    -h|--help) sed -n 2,4p "$0"; exit 0 ;;
+    *) Q="${Q:+$Q }$1"; shift ;;
+  esac
+done
+[ -n "$Q" ] || { echo "Uso: buscar-conocimiento \"pregunta\" [-k N] [--fuente X] [--json]" >&2; exit 2; }
+URL="http://127.0.0.1:18852/buscar?k=$K&formato=$FMT&q=$(python3 -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1]))' "$Q")"
+[ -n "$F" ] && URL="$URL&fuente=$F"
+if curl -sf --max-time 60 "$URL"; then echo; exit 0; fi
+R=${JC_HOME:-$HOME/jarvis-control}/rag
+exec "$R/venv/bin/python" "$R/rag.py" buscar "$Q" -k "$K" ${F:+--fuente "$F"} $([ "$FMT" = json ] && echo --json)

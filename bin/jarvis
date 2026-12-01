@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# Control rapido de Jarvis desde el servidor.
+#   jarvis parar     -> deja de escuchar (y quita la ruedita)
+#   jarvis arrancar  -> vuelve a escuchar
+#   jarvis estado    -> que esta pasando ahora mismo
+#   jarvis mudo      -> solo deja de escuchar, la ruedita sigue
+#   jarvis voz-entrenar [n] -> graba la huella de voz de Pau EN EL SOBREMESA
+#                    (abre una consola en su pantalla y le pide leer n frases;
+#                    por defecto 8, ~90 s). Sin huella, por voz no obedece a
+#                    NADIE: es el modo seguro.
+#   jarvis voz-estado -> si hay huella en el sobremesa, de cuantas muestras
+set -u
+JC=${JC_HOME:-$HOME/jarvis-control}
+PC="$JC/bin/pc-ctl.sh"
+case "${1:-estado}" in
+  parar|para|stop)
+    $PC exec 'schtasks /end /tn Jarvis-Voice 2>$null | Out-Null
+      Get-Process python,pythonw -EA SilentlyContinue | Stop-Process -Force -EA SilentlyContinue
+      "Jarvis ya no escucha ni muestra la ruedita."' 2>/dev/null | tail -1
+    ;;
+  mudo)
+    $PC exec 'schtasks /end /tn Jarvis-Voice 2>$null | Out-Null
+      Get-Process python -EA SilentlyContinue | Where-Object {$_.ProcessName -eq "python"} | Stop-Process -Force -EA SilentlyContinue
+      "Jarvis deja de escuchar (la ruedita sigue)."' 2>/dev/null | tail -1
+    ;;
+  arrancar|start)
+    $PC exec 'schtasks /run /tn Jarvis-Hud | Out-Null; schtasks /run /tn Jarvis-Voice | Out-Null
+      Start-Sleep -Seconds 12; "Jarvis escuchando otra vez."' 2>/dev/null | tail -1
+    ;;
+  estado)
+    echo "PC: $($PC status 2>/dev/null)"
+    $PC exec '"escucha: " + (Get-Process python -EA SilentlyContinue).Count + " | ruedita: " + (Get-Process pythonw -EA SilentlyContinue).Count
+      "ultimo: " + (Get-Content C:\Jarvis\voice\jarvis-voice.log -Tail 1 -EA SilentlyContinue)' 2>/dev/null | tail -2
+    for s in openclaw-gateway jarvis-voice-bridge jarvis-pc-relay jarvis-gemini-proxy; do
+      printf '%-22s %s\n' "$s" "$(systemctl --user is-active $s.service)"
+    done
+    ;;
+  voz-entrenar)
+    # La grabacion tiene que correr en la sesion interactiva de Pau: por ssh
+    # caemos en la sesion 0, que no tiene ni microfono ni pantalla. De ahi la
+    # tarea programada.
+    echo "Abro la ventana de grabacion en la pantalla del PC de sobremesa."
+    echo "Lee las frases que te pida; tarda alrededor de minuto y medio."
+    $PC exec 'schtasks /run /tn Jarvis-Entrenar-Voz | Out-Null; "lanzada"' 2>/dev/null | tail -1
+    ;;
+  voz-estado)
+    $PC exec 'if (Test-Path C:\Jarvis\voice\huella.json) {
+        $d = Get-Content C:\Jarvis\voice\huella.json -Raw | ConvertFrom-Json
+        "huella: " + $d.muestras + " muestras de " + $d.maquina + ", grabada " + $d.creada
+      } else { "huella: NO HAY. Por voz no obedece a nadie; usa `jarvis voz-entrenar`." }
+      $c = Get-Content C:\Jarvis\voice\config.json -Raw | ConvertFrom-Json
+      "modo: " + $c.voz_modo + " | liston: " + $c.parecido_minimo + " | minimo muestras: " + $c.huella_muestras_minimas
+      "fondo de voces: " + $(if (Test-Path C:\Jarvis\voice\fondo-voz.json) {"si"} else {"NO"})' 2>/dev/null
+    ;;
+  claude)
+    # Claude Code SIEMPRE en el servidor, nunca en el PC.
+    shift
+    if [ $# -gt 0 ]; then
+      exec python3 "$JC/bin/cc-term.py" ask jarvis-pc "$*"
+    else
+      echo "Terminales de Claude en el servidor:"; python3 "$JC/bin/cc-term.py" list
+      echo; echo "para preguntarle:  jarvis claude \"lo que sea\""
+    fi
+    ;;
+  *)
+    echo "uso: jarvis parar|mudo|arrancar|estado|claude [pregunta]" >&2; exit 1 ;;
+esac

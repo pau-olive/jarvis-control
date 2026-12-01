@@ -1,0 +1,11 @@
+[Unit]
+Description=Jarvis: sincroniza esta maquina con el servidor de casa (fuente de la verdad)
+After=network-online.target jarvis-portatil-relay.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/root/jarvis-portatil/bin/jarvis-sync.sh
+# Si el servidor no responde sale con 2: no es un fallo, la maquina sigue igual.
+SuccessExitStatus=0 2
+TimeoutStartSec=180

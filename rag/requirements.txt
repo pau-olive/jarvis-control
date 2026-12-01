@@ -1,0 +1,2 @@
+sqlite-vec>=0.1.6
+mcp<2
